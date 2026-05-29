@@ -1,0 +1,336 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --neon-cyan: #00f5ff;
+  --neon-magenta: #ff00aa;
+  --neon-purple: #9d4edd;
+  --neon-green: #39ff14;
+  --bg-dark: #0a0a12;
+  --panel-bg: rgba(10, 12, 24, 0.92);
+  --text-dim: #8899aa;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-dark);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: #e0e8ff;
+}
+
+#game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0.04;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 245, 255, 0.15) 2px,
+    rgba(0, 245, 255, 0.15) 4px
+  );
+}
+
+/* HUD */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  padding: 20px 24px;
+  z-index: 10;
+}
+
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.logo {
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  color: var(--neon-cyan);
+  text-shadow:
+    0 0 10px var(--neon-cyan),
+    0 0 30px rgba(0, 245, 255, 0.5);
+  animation: logo-glow 3s ease-in-out infinite;
+}
+
+@keyframes logo-glow {
+  0%, 100% { opacity: 1; filter: brightness(1); }
+  50% { opacity: 0.85; filter: brightness(1.2); }
+}
+
+.hud.hud-active .logo {
+  animation: logo-glow 2s ease-in-out infinite;
+}
+
+.hud-stats {
+  display: flex;
+  gap: 24px;
+}
+
+.stat {
+  text-align: right;
+}
+
+.stat .label {
+  display: block;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--text-dim);
+}
+
+.stat span:last-child {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--neon-magenta);
+  text-shadow: 0 0 12px var(--neon-magenta);
+}
+
+.health-wrap {
+  position: absolute;
+  bottom: 80px;
+  left: 24px;
+  width: 280px;
+}
+
+.health-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--neon-green);
+  margin-bottom: 6px;
+}
+
+.health-bar-bg {
+  height: 14px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(57, 255, 20, 0.4);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+}
+
+.health-bar-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #1a5c1a, var(--neon-green));
+  box-shadow: 0 0 15px var(--neon-green);
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.health-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  animation: health-shine 2.5s ease-in-out infinite;
+}
+
+@keyframes health-shine {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.health-wrap.damage-flash {
+  animation: damage-flash 0.35s ease-out;
+}
+
+@keyframes damage-flash {
+  0%, 100% { filter: none; }
+  30% { filter: drop-shadow(0 0 12px #ff3333); transform: scale(1.02); }
+}
+
+.stat-pop {
+  animation: stat-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes stat-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.health-text {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--neon-green);
+}
+
+.controls-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+/* Overlays */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 5, 15, 0.75);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0.45s;
+  pointer-events: none;
+}
+
+.overlay.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.neon-panel.panel-enter {
+  animation: panel-in 0.5s cubic-bezier(0.34, 1.2, 0.64, 1) forwards;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.neon-panel {
+  background: var(--panel-bg);
+  border: 1px solid rgba(0, 245, 255, 0.35);
+  border-radius: 12px;
+  padding: 40px 48px;
+  text-align: center;
+  max-width: 420px;
+  box-shadow:
+    0 0 40px rgba(0, 245, 255, 0.15),
+    inset 0 0 60px rgba(157, 78, 221, 0.05);
+}
+
+.neon-panel h1 {
+  font-size: 2rem;
+  letter-spacing: 0.2em;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 20px var(--neon-cyan);
+  margin-bottom: 8px;
+}
+
+.neon-panel h2 {
+  font-size: 1.6rem;
+  letter-spacing: 0.15em;
+  color: var(--neon-magenta);
+  text-shadow: 0 0 15px var(--neon-magenta);
+  margin-bottom: 24px;
+}
+
+.subtitle {
+  color: var(--neon-purple);
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+}
+
+.desc {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 28px;
+}
+
+.final-score, .final-wave {
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  color: #c0d0ff;
+}
+
+.final-score span, .final-wave span {
+  color: var(--neon-cyan);
+  font-weight: 700;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 14px 28px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.neon-btn {
+  background: linear-gradient(135deg, rgba(0, 245, 255, 0.2), rgba(255, 0, 170, 0.2));
+  color: var(--neon-cyan);
+  border: 1px solid var(--neon-cyan);
+  box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+}
+
+.neon-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+}
+
+.neon-btn:active {
+  transform: scale(0.98);
+}
+
+.neon-btn.secondary {
+  color: var(--neon-magenta);
+  border-color: var(--neon-magenta);
+  box-shadow: 0 0 15px rgba(255, 0, 170, 0.25);
+}

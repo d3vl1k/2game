@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neon Survival</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+    <div id="vignette" class="vignette" aria-hidden="true"></div>
+    <div id="scanlines" class="scanlines" aria-hidden="true"></div>
+
+    <div id="hud" class="hud">
+      <div class="hud-top">
+        <div class="logo">NEON SURVIVAL</div>
+        <div class="hud-stats">
+          <div class="stat wave-stat">
+            <span class="label">WAVE</span>
+            <span id="wave-value">1</span>
+          </div>
+          <div class="stat score-stat">
+            <span class="label">SCORE</span>
+            <span id="score-value">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="health-wrap">
+        <div class="health-label">HP</div>
+        <div class="health-bar-bg">
+          <div id="health-fill" class="health-bar-fill"></div>
+        </div>
+        <span id="health-text" class="health-text">100</span>
+      </div>
+
+      <div class="controls-hint">
+        WASD — движение · SHIFT — спринт · ESC — пауза
+      </div>
+    </div>
+
+    <div id="start-screen" class="overlay visible">
+      <div class="panel neon-panel">
+        <h1>NEON SURVIVAL</h1>
+        <p class="subtitle">3D Cyberpunk Survival</p>
+        <p class="desc">Выживай против волн неоновых врагов. Неоновый пульс вокруг тебя автоматически уничтожает врагов рядом. Набирай очки и переживи как можно больше волн.</p>
+        <button id="btn-start" class="btn neon-btn">START GAME</button>
+      </div>
+    </div>
+
+    <div id="pause-menu" class="overlay">
+      <div class="panel neon-panel">
+        <h2>PAUSED</h2>
+        <button id="btn-resume" class="btn neon-btn">RESUME</button>
+        <button id="btn-restart-pause" class="btn neon-btn secondary">RESTART</button>
+      </div>
+    </div>
+
+    <div id="game-over-screen" class="overlay">
+      <div class="panel neon-panel">
+        <h2>GAME OVER</h2>
+        <p class="final-score">Score: <span id="final-score">0</span></p>
+        <p class="final-wave">Wave reached: <span id="final-wave">1</span></p>
+        <button id="btn-restart" class="btn neon-btn">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
